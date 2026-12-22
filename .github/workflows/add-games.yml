@@ -1,0 +1,30 @@
+name: Add Games To Site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/add-games.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch game pages from repos
+        run: |
+          set -e
+          mkdir -p antao shouna benyue
+          curl -fsSL --retry 3 --max-time 600 -o antao/index.html "https://raw.githubusercontent.com/Exieveland/rongchang-pottery-antao/main/index.html"
+          curl -fsSL --retry 3 --max-time 600 -o shouna/index.html "https://raw.githubusercontent.com/Exieveland/ee-shouna/main/index.html"
+          curl -fsSL --retry 3 --max-time 600 -o benyue/index.html "https://raw.githubusercontent.com/Exieveland/chang-e-moon/main/index.html"
+          ls -l antao shouna benyue
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add antao shouna benyue
+          if git diff --cached --quiet; then echo "no change"; else git commit -m "Add pottery, storage and moon games to site"; git push; fi
